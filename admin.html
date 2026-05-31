@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRICKETLIVE PRO MAX V3 ADMIN</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+    <div class="login-box">
+        <div style="text-align:center; margin-bottom:25px;">
+            <i class="fa-solid fa-trophy" style="font-size:60px; color:var(--primary);"></i>
+            <h1 class="text-gradient" style="margin-top:15px;">CRICKETLIVE PRO MAX</h1>
+            <p style="color:var(--muted); margin-top:10px;">Professional Cricket Administration</p>
+        </div>
+        <input type="password" id="adminPassword" class="form-control" placeholder="Enter Admin Password"><br>
+        <button class="btn-submit" style="width:100%;" onclick="checkLogin()">
+            <i class="fa-solid fa-lock"></i> Login
+        </button>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="admin-container" id="adminDashboard" style="display:none;">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand"><i class="fa-solid fa-trophy"></i> CRICKETLIVE PRO</div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" onclick="switchAdminView('dashboard')"><i class="fa-solid fa-chart-line"></i> Dashboard</div>
+            <div class="menu-item" onclick="switchAdminView('matches')"><i class="fa-solid fa-baseball-bat-ball"></i> Matches</div>
+            <div class="menu-item" onclick="switchAdminView('liveScoring')"><i class="fa-solid fa-circle-dot" style="color:#ef4444;"></i> Live Scoring</div>
+            <div class="menu-item" onclick="switchAdminView('teams')"><i class="fa-solid fa-shield-halved"></i> Teams</div>
+            <div class="menu-item" onclick="switchAdminView('players')"><i class="fa-solid fa-user-group"></i> Players</div>
+            <div class="menu-item" onclick="switchAdminView('news')"><i class="fa-solid fa-newspaper"></i> News</div>
+            <div class="menu-item" onclick="switchAdminView('tournaments')"><i class="fa-solid fa-trophy"></i> Tournaments</div>
+            <div class="menu-item" onclick="switchAdminView('activity')"><i class="fa-solid fa-clipboard-list"></i> Activity Logs</div>
+            <div class="menu-item" onclick="switchAdminView('backup')"><i class="fa-solid fa-database"></i> Backup</div>
+            <div class="menu-item" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> Logout</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+        <!-- DASHBOARD VIEW -->
+        <section id="dashboardView" class="admin-view-panel">
+            <div class="admin-topbar">
+                <div>
+                    <h2>Welcome Admin 👋</h2>
+                    <p style="color:var(--muted)">Here is what's happening today in CricketLive.</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-submit" onclick="refreshDashboard()">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:25px;">
+                <div>
+                    <h1 class="section-header" style="margin-bottom:5px;">📊 Dashboard Analytics</h1>
+                    <p style="color:var(--muted);">Professional Cricket Management System</p>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn-submit" onclick="switchAdminView('liveScoring')">🔴 Live Center</button>
+                    <button class="btn-submit btn-success" onclick="exportBackup()">💾 Export</button>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="adminGlobalSearch" placeholder="Search Matches, Teams, Players...">
+            </div>
+
+            <div class="metrics-row">
+                <div class="metric-box"><h4>Total Matches</h4><div id="countMatches">0</div></div>
+                <div class="metric-box"><h4>Total Teams</h4><div id="countTeams">0</div></div>
+                <div class="metric-box"><h4>Total Players</h4><div id="countPlayers">0</div></div>
+                <div class="metric-box"><h4>Total News</h4><div id="countNews">0</div></div>
+            </div><br>
+
+            <div class="metrics-row">
+                <div class="metric-box" style="border-bottom: 3px solid #ef4444;">
+                    <h4>🔴 Live Matches</h4>
+                    <div id="liveMatchesCount" class="live-pulse">0</div>
+                </div>
+                <div class="metric-box" style="border-bottom: 3px solid var(--primary);">
+                    <h4>🏆 Tournaments</h4>
+                    <div id="tournamentCount">0</div>
+                </div>
+                <div class="metric-box" style="border-bottom: 3px solid #f97316;">
+                    <h4>🟠 Orange Cap</h4>
+                    <div id="orangeCapName">-</div>
+                </div>
+                <div class="metric-box" style="border-bottom: 3px solid #a855f7;">
+                    <h4>🟣 Purple Cap</h4>
+                    <div id="purpleCapName">-</div>
+                </div>
+            </div><br>
+
+            <div class="glass-card" style="padding:25px;">
+                <h3 style="margin-bottom:20px;">⚡ Quick Actions</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                    <button class="btn-submit" onclick="switchAdminView('matches')">➕ Add Match</button>
+                    <button class="btn-submit" onclick="switchAdminView('teams')">🛡 Add Team</button>
+                    <button class="btn-submit" onclick="switchAdminView('players')">👤 Add Player</button>
+                    <button class="btn-submit" onclick="switchAdminView('news')">📰 Publish News</button>
+                    <button class="btn-submit" onclick="switchAdminView('tournaments')">🏆 Add Tournament</button>
+                    <button class="btn-submit btn-success" onclick="exportBackup()">💾 Backup</button>
+                </div>
+            </div><br>
+
+            <div class="glass-card" style="padding:25px;">
+                <h3 style="margin-bottom:20px;">🔴 Live Match Overview</h3>
+                <div id="dashboardLiveMatches"><div style="color:var(--muted);">No Live Matches</div></div>
+            </div>
+        </section>
+
+        <!-- MATCHES MANAGER -->
+        <section id="matchesView" class="admin-view-panel" style="display:none;">
+            <h2 class="section-header">🏏 Match Manager</h2>
+            <form onsubmit="addMatch(event)" class="glass-card" style="padding:25px;">
+                <div class="metrics-row">
+                    <input id="matchType" class="form-control" placeholder="Tournament Name">
+                    <input id="teamA" class="form-control" placeholder="Team A">
+                    <input id="teamB" class="form-control" placeholder="Team B">
+                    <input id="venue" class="form-control" placeholder="Venue">
+                    <input type="date" id="matchDate" class="form-control">
+                    <select id="matchStatus" class="form-control">
+                        <option>UPCOMING</option>
+                        <option>LIVE</option>
+                        <option>COMPLETED</option>
+                    </select>
+                </div><br>
+                <button class="btn-submit">➕ Add Match</button>
+            </form><br>
+            <div class="glass-card" style="padding:20px; overflow:auto;">
+                <table class="cl-table">
+                    <thead><tr><th>Tournament</th><th>Team A</th><th>Team B</th><th>Status</th><th>Venue</th><th>Actions</th></tr></thead>
+                    <tbody id="matchesTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- LIVE SCORING CENTER -->
+        <section id="liveScoringView" class="admin-view-panel" style="display:none;">
+            <h2 class="section-header">🔴 Live Scoring Center</h2>
+            <div class="glass-card" style="padding:25px;">
+                <label>Select Match</label><br><br>
+                <select id="liveMatchSelect" class="form-control"></select><br>
+                <div class="metrics-row">
+                    <div class="metric-box"><h4>Current Score</h4><div id="liveScoreDisplay">0/0</div></div>
+                    <div class="metric-box"><h4>Overs</h4><div id="liveOversDisplay">0.0</div></div>
+                    <div class="metric-box"><h4>Run Rate</h4><div id="liveRunRateDisplay">0.00</div></div>
+                    <div class="metric-box"><h4>Target</h4><div id="liveTargetDisplay">-</div></div>
+                </div><br>
+                
+                <div class="metrics-row">
+                    <input id="strikerName" class="form-control" placeholder="Striker">
+                    <input id="nonStrikerName" class="form-control" placeholder="Non Striker">
+                    <input id="bowlerName" class="form-control" placeholder="Bowler">
+                </div><br>
+                
+                <h3 style="margin-bottom:15px;">Runs</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                    <button type="button" class="btn-submit" onclick="quickScore(0)">Dot</button>
+                    <button type="button" class="btn-submit" onclick="quickScore(1)">+1</button>
+                    <button type="button" class="btn-submit" onclick="quickScore(2)">+2</button>
+                    <button type="button" class="btn-submit" onclick="quickScore(3)">+3</button>
+                    <button type="button" class="btn-submit" onclick="quickScore(4)">+4</button>
+                    <button type="button" class="btn-submit" onclick="quickScore(5)">+5</button>
+                    <button type="button" class="btn-submit" onclick="quickScore(6)">+6</button>
+                </div><br>
+                
+                <h3 style="margin-bottom:15px;">Extras</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                    <button type="button" class="btn-submit btn-warning" onclick="addWide()">Wide</button>
+                    <button type="button" class="btn-submit btn-warning" onclick="addNoBall()">No Ball</button>
+                    <button type="button" class="btn-submit btn-warning" onclick="addBye()">Bye</button>
+                    <button type="button" class="btn-submit btn-warning" onclick="addLegBye()">Leg Bye</button>
+                </div><br>
+                
+                <h3 style="margin-bottom:15px;">Wickets</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                    <button type="button" class="btn-submit btn-danger" onclick="quickWicket()">Wicket</button>
+                    <button type="button" class="btn-submit btn-danger" onclick="runOutWicket()">Run Out</button>
+                    <button type="button" class="btn-submit btn-danger" onclick="retiredOut()">Retired Out</button>
+                </div><br>
+                
+                <h3 style="margin-bottom:15px;">Match Controls</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                    <button type="button" class="btn-submit" onclick="changeStrike()">Change Strike</button>
+                    <button type="button" class="btn-submit btn-success" onclick="startSecondInnings()">Start 2nd Innings</button>
+                    <button type="button" class="btn-submit btn-warning">End Innings</button>
+                    <button type="button" class="btn-submit btn-danger" onclick="finishMatch()">Finish Match</button>
+                </div><br>
+                
+                <div class="glass-card" style="padding: 20px; margin-top: 20px;">
+                    <h3 style="margin-bottom: 15px;">🏏 Current Players on Pitch</h3>
+                    <div class="metrics-row" id="livePlayersContainer">
+                        <p style="color:var(--muted)">Select a match to view active players.</p>
+                    </div>
+                </div><br>
+
+                <div class="glass-card" style="padding:20px;">
+                    <h3>Ball By Ball</h3><br>
+                    <div id="ballHistoryContainer">No Balls Recorded</div>
+                </div>
+            </div>
+            
+            <div class="glass-card" style="padding:20px;margin-top:20px;">
+                <h3>🏏 Match Center</h3>
+                <div id="scorecardContainer">No Match Selected</div>
+            </div><br>
+            
+            <div class="glass-card" style="padding:20px;">
+                <h3>🎙 Live Commentary</h3>
+                <div id="commentaryFeed">No Commentary Yet</div>
+            </div><br>
+            
+            <div class="metrics-row">
+                <div id="partnershipContainer"></div>
+                <div class="metric-box">
+                    <h4>Winning Probability</h4>
+                    <div id="winningProbability">50%</div>
+                </div>
+            </div><br>
+            
+            <div class="glass-card" style="padding:20px;">
+                <h3>📉 Fall Of Wickets</h3>
+                <div id="fallOfWicketsContainer">No Wickets</div>
+            </div><br>
+            
+            <button type="button" class="btn-submit btn-success" onclick="exportMatchReport()">📄 Export Match Report</button>
+        </section>
+
+        <!-- TEAM MANAGER -->
+        <section id="teamsView" class="admin-view-panel" style="display:none;">
+            <h2 class="section-header">🛡 Team Manager</h2>
+            <form onsubmit="addTeam(event)" class="glass-card" style="padding:25px;">
+                <div class="metrics-row">
+                    <input id="teamName" class="form-control" placeholder="Team Name">
+                    <input id="teamShort" class="form-control" placeholder="Short Name (MI, CSK)">
+                    <input type="file" id="teamLogo" accept="image/*" class="form-control">
+                </div><br>
+                <button class="btn-submit">➕ Add Team</button>
+            </form><br>
+            <div class="glass-card" style="padding:20px; overflow:auto;">
+                <table class="cl-table">
+                    <thead><tr><th>Logo</th><th>Name</th><th>Short</th><th>Played</th><th>Won</th><th>Lost</th><th>Points</th><th>NRR</th><th>Actions</th></tr></thead>
+                    <tbody id="teamsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PLAYER MANAGER -->
+        <section id="playersView" class="admin-view-panel" style="display:none;">
+            <h2 class="section-header">👤 Player Manager</h2>
+            <form onsubmit="addPlayer(event)" class="glass-card" style="padding:25px;">
+                <div class="metrics-row">
+                    <input id="playerName" class="form-control" placeholder="Player Name">
+                    <select id="playerRole" class="form-control">
+                        <option>Batsman</option>
+                        <option>Bowler</option>
+                        <option>All Rounder</option>
+                        <option>Wicket Keeper</option>
+                    </select>
+                    <input id="playerTeam" class="form-control" placeholder="Team">
+                </div><br>
+                <button class="btn-submit">➕ Add Player</button>
+            </form><br>
+            
+            <div class="metrics-row">
+                <div class="metric-box"><h4>🟠 Orange Cap</h4><div id="orangeCapPlayer">-</div></div>
+                <div class="metric-box"><h4>🟣 Purple Cap</h4><div id="purpleCapPlayer">-</div></div>
+                <div class="metric-box"><h4>💥 Most Sixes</h4><div id="mostSixesPlayer">-</div></div>
+                <div class="metric-box"><h4>🔥 Most Fours</h4><div id="mostFoursPlayer">-</div></div>
+            </div><br>
+            
+            <div class="glass-card" style="padding:20px; overflow:auto;">
+                <table class="cl-table">
+                    <thead><tr><th>Name</th><th>Team</th><th>Role</th><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>Wickets</th><th>Actions</th></tr></thead>
+                    <tbody id="playersTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- NEWS MANAGER -->
+        <section id="newsView" class="admin-view-panel" style="display:none;">
+            <h2 class="section-header">📰 News Manager</h2>
+            <form onsubmit="addNews(event)" class="glass-card" style="padding:25px;">
+                <div class="metrics-row">
+                    <input id="newsTag" class="form-control" placeholder="Tag (IPL, T20, ODI)">
+                    <input id="newsTitle" class="form-control" placeholder="News Title">
+                    <input id="newsAuthor" class="form-control" placeholder="Author">
+                </div><br>
+                <button class="btn-submit">📰 Publish News</button>
+            </form><br>
+            <div class="glass-card" style="padding:20px; overflow:auto;">
+                <table class="cl-table">
+                    <thead><tr><th>Tag</th><th>Title</th><th>Author</th><th>Date</th><th>Actions</th></tr></thead>
+                    <tbody id="newsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TOURNAMENT MANAGER -->
+        <section id="tournamentsView" class="admin-view-panel" style="display:none;">
+            <h2 class="section-header">🏆 Tournament Manager</h2>
+            <form onsubmit="addTournament(event)" class="glass-card" style="padding:25px;">
+                <div class="metrics-row">
+                    <input id="tournamentName" class="form-control" placeholder="Tournament Name">
+                    <input id="tournamentTeams" type="number" class="form-control" placeholder="Number of Teams">
+                    <select id="tournamentStatus" class="form-control">
+                        <option>ACTIVE</option>
+                        <option>UPCOMING</option>
+                        <option>COMPLETED</option>
+                    </select>
+                </div><br>
+                <button class="btn-submit">🏆 Add Tournament</button>
+            </form><br>
+            
+            <div class="metrics-row">
+                <div class="metric-box"><h4>Active</h4><div id="activeTournamentCount">0</div></div>
+                <div class="metric-box"><h4>Upcoming</h4><div id="upcomingTournamentCount">0</div></div>
+                <div class="metric-box"><h4>Completed</h4><div id="completedTournamentCount">0</div></div>
+                <div class="metric-box"><h4>Total</h4><div id="totalTournamentCount">0</div></div>
+            </div><br>
+            
+            <div class="glass-card" style="padding:20px; overflow:auto;">
+                <table class="cl-table">
+                    <thead><tr><th>Name</th><th>Teams</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="tournamentTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ACTIVITY LOGS -->
+        <section id="activityView" class="admin-view-panel" style="display:none;">
+            <h2 class="section-header">📋 Activity Logs</h2>
+            <div class="glass-card" style="padding:20px; overflow:auto;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h3>Recent Activities</h3>
+                    <button class="btn-submit btn-danger" onclick="clearActivity()">🗑 Clear Logs</button>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <input type="text" id="activitySearch" class="form-control" placeholder="🔍 Search Activity Logs (e.g., Match Added, Login)...">
+                </div>
+
+                <table class="cl-table">
+                    <thead><tr><th>Activity</th><th>Date & Time</th></tr></thead>
+                    <tbody id="activityTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- BACKUP CENTER -->
+        <section id="backupView" class="admin-view-panel" style="display:none;">
+            <h2 class="section-header">💾 Backup Center</h2>
+            <div class="glass-card" style="padding:25px;">
+                <h3 style="margin-bottom:20px;">Database Backup</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+                    <button class="btn-submit btn-success" onclick="exportBackup()">⬇ Export Backup</button>
+                    <label class="btn-submit" style="cursor:pointer;">
+                        ⬆ Import Backup
+                        <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;">
+                    </label>
+                    <button class="btn-submit btn-danger" onclick="resetDatabase()">🗑 Reset Database</button>
+                </div>
+                <hr style="margin:25px 0; border:1px solid var(--border);">
+                
+                <h3 style="color:#f59e0b; margin-bottom:15px;">System Information</h3>
+                <div class="metrics-row">
+                    <div class="metric-box"><h4>Matches</h4><div id="backupMatchCount">0</div></div>
+                    <div class="metric-box"><h4>Teams</h4><div id="backupTeamCount">0</div></div>
+                    <div class="metric-box"><h4>Players</h4><div id="backupPlayerCount">0</div></div>
+                    <div class="metric-box"><h4>News</h4><div id="backupNewsCount">0</div></div>
+                </div>
+                <hr style="margin:25px 0; border:1px solid var(--border);">
+                
+                <h3 style="color:#ef4444; margin-bottom:20px;">Danger Zone</h3>
+                <button class="btn-submit btn-danger" onclick="resetDatabase()">🗑 Reset Complete Database</button>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="config.js"></script>
+<script src="storage.js"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>

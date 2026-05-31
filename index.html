@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CricketLive Pro - live cricket scoring and tournament management platform.">
+<meta name="theme-color" content="#071426">
+<title>CricketLive Pro Max</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="#" class="brand">
+        <i class="fa-solid fa-trophy"></i>
+        CricketLive Pro
+    </a>
+
+    <div class="nav-tabs" role="tablist" aria-label="Main navigation tabs">
+        <button class="nav-tab-item active" data-tab="home" onclick="switchUserTab('home', this)">Home</button>
+        <button class="nav-tab-item" data-tab="live" onclick="switchUserTab('live', this)">Live</button>
+        <button class="nav-tab-item" data-tab="matches" onclick="switchUserTab('matches', this)">Matches</button>
+        <button class="nav-tab-item" data-tab="teams" onclick="switchUserTab('teams', this)">Teams</button>
+        <button class="nav-tab-item" data-tab="players" onclick="switchUserTab('players', this)">Players</button>
+        <button class="nav-tab-item" data-tab="points" onclick="switchUserTab('points', this)">Points</button>
+        <button class="nav-tab-item" data-tab="news" onclick="switchUserTab('news', this)">News</button>
+        <button class="nav-tab-item" data-tab="ranking" onclick="switchUserTab('ranking', this)">Rankings</button>
+        <button class="nav-tab-item" data-tab="tournaments" onclick="switchUserTab('tournaments', this)">Tournaments</button>
+    </div>
+
+    <a href="admin.html" class="admin-badge-btn">
+        <i class="fa-solid fa-lock"></i>
+        Admin
+    </a>
+</nav>
+
+<div class="ticker-wrap">
+    <div class="ticker-move" id="liveTickerContent">Loading live matches...</div>
+</div>
+
+<div class="container">
+    <div class="search-box">
+        <i class="fa-solid fa-search"></i>
+        <input type="text" id="globalSearch" placeholder="Search teams, players, matches, venues..." autocomplete="off">
+    </div>
+</div>
+
+<main class="container">
+    <section id="homeSection" class="user-tab-content">
+        <div class="hero-premium">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <span class="live-chip">Live Cricket Operations Center</span>
+                <h1>CricketLive Pro Max</h1>
+                <p>Real-time score tracking, performance analytics, and tournament operations in one professional dashboard.</p>
+                <div class="hero-buttons">
+                    <button class="btn-submit" onclick="switchUserTab('live', this)">Open Live Center</button>
+                    <button class="btn-submit btn-success" onclick="switchUserTab('matches', this)">View Fixtures</button>
+                </div>
+            </div>
+        </div>
+
+        <section class="featured-match-pro">
+            <h2 class="section-header">
+                <i class="fa-solid fa-tv"></i>
+                Match Center
+            </h2>
+            <div id="featuredMatchContent" class="glass-card panel-card"></div>
+        </section>
+
+        <section>
+            <h2 class="section-header">
+                <i class="fa-solid fa-chart-simple"></i>
+                Tournament Analytics
+            </h2>
+            <div id="analyticsGrid" class="metrics-row">
+                <div class="metric-box">
+                    <h4>Total Matches</h4>
+                    <div id="analyticsMatches">0</div>
+                </div>
+                <div class="metric-box">
+                    <h4>Total Teams</h4>
+                    <div id="analyticsTeams">0</div>
+                </div>
+                <div class="metric-box">
+                    <h4>Total Players</h4>
+                    <div id="analyticsPlayers">0</div>
+                </div>
+                <div class="metric-box">
+                    <h4>Live Matches</h4>
+                    <div id="analyticsLive">0</div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-header">
+                <i class="fa-solid fa-award"></i>
+                Player Awards
+            </h2>
+            <div class="metrics-row">
+                <div class="metric-box">
+                    <h4>Orange Cap</h4>
+                    <div id="orangeCapCard">-</div>
+                </div>
+                <div class="metric-box">
+                    <h4>Purple Cap</h4>
+                    <div id="purpleCapCard">-</div>
+                </div>
+                <div class="metric-box">
+                    <h4>Most Sixes</h4>
+                    <div id="mostSixesCard">-</div>
+                </div>
+                <div class="metric-box">
+                    <h4>Most Fours</h4>
+                    <div id="mostFoursCard">-</div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="glass-card chart-card">
+                <h2 class="section-header">
+                    <i class="fa-solid fa-chart-column"></i>
+                    Top Run Scorers
+                </h2>
+                <div class="chart-wrap">
+                    <canvas id="runsChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <section id="liveSection" class="user-tab-content" style="display:none;">
+        <h2 class="section-header">
+            <i class="fa-solid fa-circle-dot"></i>
+            Live Match Center
+        </h2>
+
+        <div id="frontendLiveGrid" class="match-grid"></div>
+
+        <div class="metrics-row live-center-grid">
+            <div class="glass-card panel-card">
+                <h3 class="panel-title">Ball by Ball Commentary</h3>
+                <div id="commentaryFeed" class="commentary-feed"></div>
+            </div>
+            <div class="glass-card panel-card">
+                <h3 class="panel-title">Live Scorecard</h3>
+                <div id="scorecardContainer"></div>
+                <div id="partnershipContainer" class="partnership-block"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="matchesSection" class="user-tab-content" style="display:none;">
+        <h2 class="section-header">
+            <i class="fa-solid fa-baseball-bat-ball"></i>
+            All Matches
+        </h2>
+        <div id="allMatchesGrid" class="match-grid"></div>
+    </section>
+
+    <section id="teamsSection" class="user-tab-content" style="display:none;">
+        <h2 class="section-header">
+            <i class="fa-solid fa-shield-halved"></i>
+            Teams
+        </h2>
+
+        <div class="metrics-row compact-stats">
+            <div class="metric-box">
+                <h4>Total Teams</h4>
+                <div id="teamCountCard">0</div>
+            </div>
+            <div class="metric-box">
+                <h4>Top Team</h4>
+                <div id="topTeamCard">-</div>
+            </div>
+            <div class="metric-box">
+                <h4>Highest Points</h4>
+                <div id="topPointsCard">0</div>
+            </div>
+        </div>
+
+        <div id="teamsGrid" class="match-grid"></div>
+    </section>
+
+    <section id="playersSection" class="user-tab-content" style="display:none;">
+        <h2 class="section-header">
+            <i class="fa-solid fa-user-group"></i>
+            Players
+        </h2>
+
+        <div class="metrics-row compact-stats">
+            <div class="metric-box">
+                <h4>Total Players</h4>
+                <div id="playerCountCard">0</div>
+            </div>
+            <div class="metric-box">
+                <h4>Orange Cap</h4>
+                <div id="playerOrangeCap">-</div>
+            </div>
+            <div class="metric-box">
+                <h4>Purple Cap</h4>
+                <div id="playerPurpleCap">-</div>
+            </div>
+        </div>
+
+        <div id="playersGrid" class="match-grid"></div>
+    </section>
+
+    <section id="pointsSection" class="user-tab-content" style="display:none;">
+        <h2 class="section-header">
+            <i class="fa-solid fa-ranking-star"></i>
+            Points Table
+        </h2>
+
+        <div class="glass-card table-card">
+            <table class="cl-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Team</th>
+                        <th>Played</th>
+                        <th>Won</th>
+                        <th>Lost</th>
+                        <th>NRR</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+                <tbody id="pointsTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="newsSection" class="user-tab-content" style="display:none;">
+        <h2 class="section-header">
+            <i class="fa-solid fa-newspaper"></i>
+            Cricket News
+        </h2>
+        <div id="newsListingLayout" class="match-grid"></div>
+    </section>
+
+    <section id="rankingSection" class="user-tab-content" style="display:none;">
+        <h2 class="section-header">
+            <i class="fa-solid fa-trophy"></i>
+            ICC Team Rankings
+        </h2>
+        <div class="glass-card table-card">
+            <table class="cl-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Team</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+                <tbody id="iccRankingBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="tournamentsSection" class="user-tab-content" style="display:none;">
+        <h2 class="section-header">
+            <i class="fa-solid fa-trophy"></i>
+            Tournaments
+        </h2>
+        <div id="tournamentsGrid" class="match-grid"></div>
+    </section>
+</main>
+
+<div class="bottom-nav">
+    <button class="bottom-nav-item active" data-tab="home" onclick="switchUserTab('home', this)">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+    </button>
+    <button class="bottom-nav-item" data-tab="live" onclick="switchUserTab('live', this)">
+        <i class="fa-solid fa-circle-dot"></i>
+        <span>Live</span>
+    </button>
+    <button class="bottom-nav-item" data-tab="matches" onclick="switchUserTab('matches', this)">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>Matches</span>
+    </button>
+    <button class="bottom-nav-item" data-tab="teams" onclick="switchUserTab('teams', this)">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Teams</span>
+    </button>
+    <button class="bottom-nav-item" data-tab="players" onclick="switchUserTab('players', this)">
+        <i class="fa-solid fa-user"></i>
+        <span>Players</span>
+    </button>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<button id="floatingLiveBtn">Live</button>
+
+<footer class="site-footer">
+    <h3>CricketLive Pro Max</h3>
+    <p>Professional Cricket Scoring, Analytics, and Tournament Management System.</p>
+    <small>Version 3.1 Professional Edition</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="config.js"></script>
+<script defer src="storage.js"></script>
+<script defer src="app.js"></script>
+
+</body>
+</html>
